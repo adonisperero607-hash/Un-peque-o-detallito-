@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti cariño 💕</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Arial', sans-serif; }
+        canvas { display: block; }
+        
+        .top-banner { position: absolute; top: 15%; width: 100%; display: flex; justify-content: center; z-index: 10; }
+        .burbuja { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 10px 25px; border-radius: 30px; color: white; border: 1px solid rgba(255, 255, 255, 0.2); font-size: 0.9rem; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+
+        .center-msg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 5; width: 100%; pointer-events: none; }
+        .main-text { color: white; font-size: 2.3rem; font-weight: bold; text-shadow: 0 0 10px #fff, 0 0 20px #ffea00, 0 0 40px #ffea00; line-height: 1.1; }
+    </style>
+</head>
+<body>
+
+<div class="top-banner">
+    <div class="burbuja">Te quiero mucho cariño 💕</div>
+</div>
+
+<div class="center-msg">
+  
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let words = [];
+    const phrases = ["Te quiero", "Cariño", "Mi vida", "Bonita", "Cachetona", "Mi todo", "Siempre", "Te quiero mucho", "Mi cielo", "Te quiero"];
+
+    function init() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        words = [];
+        for(let i = 0; i < 200; i++) words.push(new Word());
+    }
+
+    class Word {
+        constructor() {
+            this.reset();
+            this.z = Math.random() * canvas.width;
+        }
+        reset() {
+            this.x = (Math.random() - 0.5) * canvas.width * 2;
+            this.y = (Math.random() - 0.5) * canvas.height * 2;
+            this.z = canvas.width;
+            this.text = phrases[Math.floor(Math.random() * phrases.length)];
+            this.vel = Math.random() * 2 + 2;
+        }
+        update() {
+            this.z -= this.vel;
+            if (this.z <= 1) this.reset();
+        }
+        draw() {
+            let k = 128 / this.z;
+            let px = this.x * k + canvas.width / 2;
+            let py = this.y * k + canvas.height / 2;
+            let size = (1 - this.z / canvas.width) * 25;
+            let alpha = 1 - this.z / canvas.width;
+
+            ctx.font = `${size}px Arial`;
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+            ctx.textAlign = "center";
+            ctx.fillText(this.text, px, py);
+        }
+    }
+
+    function animate() {
+        ctx.fillStyle = "black";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Efecto visual del centro
+        let gradient = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, 100);
+        gradient.addColorStop(0, 'rgba(30, 0, 60, 0.8)');
+        gradient.addColorStop(1, 'transparent');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        words.forEach(w => {
+            w.update();
+            w.draw();
+        });
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', init);
+    init();
+    animate();
+</script>
+</body>
+</html>
